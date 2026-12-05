@@ -44,13 +44,13 @@ Leave-one-track-out CV over tracks 8/10/14 for all development decisions; **Trac
 
 ## 6. Uncertainty calibration
 
-Raw quantile intervals under-cover under power extrapolation (90% interval covering only 54%). A conformal multiplier on interval half-widths, s = 2.60, is selected on training folds to **minimize CRPS subject to ≥ 88% coverage** — sharpness-aware, not coverage-only. Result on the holdout: coverage 1.00 (90%) / 0.95 (50%), CRPS 85 µm.
+Raw quantile intervals under-cover under power extrapolation (90% interval covering only 54%). A conformal multiplier on interval half-widths, s = 2.60, is selected on training folds to **minimize CRPS subject to ≥ 88% coverage** — sharpness-aware, not coverage-only. Result on the holdout: coverage 1.00 (90%) / 0.95 (50%), CRPS 85 µm. A post-submission comparison (`followup/`) shows that conformalized quantile regression, calibrated on the same out-of-fold errors, keeps this coverage with 90% intervals about 13% narrower (CRPS 80 vs 86 µm, ten-seed means).
 
 ## 7. Results summary (unseen 200 W track)
 
 | Output | MAE | Uncertainty |
 |---|---|---|
-| width w(x) | 93–97 µm (90–104 across label definitions) | CRPS 85 µm, cov90 1.00 |
+| width w(x) | 93–97 µm (90–104 across label definitions; 84–123 across ten random seeds) | CRPS 85 µm, cov90 1.00 |
 | boundaries y_left / y_right | 107 / 67 µm | cov90 0.97 / 1.00 |
 | centerline c(x) | 74 µm | — |
 | z-ripple amplitude z_range(x) | 1.7 µm (43% < baseline) | — |
