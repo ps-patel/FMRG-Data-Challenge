@@ -95,7 +95,7 @@ Model choice is dominated by *regularization and extrapolation behavior*, not ra
 | Model | Decision | Reasoning | Evidence (T21 MAE) |
 |---|---|---|---|
 | Naive mean | baseline | The bar every model must beat; also exposes how much skill is track-level | 257 µm |
-| **Ridge (linear)** | rejected | Linear extrapolation amplifies out-of-range power: predictions leave the physical range entirely | **582 µm — 2.3× worse than doing nothing** |
+| **Ridge (linear)** | rejected | Linear extrapolation amplifies out-of-range power: predictions leave the physical range entirely. A heavy penalty chosen on the training folds reaches 111 µm, and the next penalty with equal fold error gives 168 µm, so the result is fragile (post-submission, `followup/`) | **582 µm — 2.3× worse than doing nothing** (weak penalty) |
 | **kNN** | rejected (kept as reference) | No extrapolation at all (clamps to nearest training samples) — survives but can never beat the nearest-track answer; unstable across folds (301 µm on held-T10) | 116 µm |
 | **Random forest** | rejected | Same clamping as kNN with more variance at this n; no benefit over GBM in LOTO | ~GBM, noisier |
 | **Histogram GBM (chosen)** | **primary model** | (1) handles NaNs & mixed scales natively; (2) depth-3 trees + subsampling = strong regularization at n≈1,100 train rows; (3) pinball loss gives the full predictive distribution the challenge scores (CRPS/calibration); (4) sample weights integrate label quality; (5) monotone-ish response to the dominant features extrapolates better than linear | **93–97 µm** |

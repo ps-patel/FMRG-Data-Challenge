@@ -6,3 +6,6 @@ matplotlib>=3.7
 # optional, for the step-8 comparison only:
 # xgboost>=2.0
 # scipy>=1.10
+
+# optional, for the follow-up analyses in followup/ only:
+# scikit-learn>=1.3

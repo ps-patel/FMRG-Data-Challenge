@@ -1,0 +1,78 @@
+feature,family,r_pooled_all_tracks,mean_abs_r_within_training_tracks
+th_a1400_m5,melt-pool area,0.8101,0.1765
+th_a1400,melt-pool area,0.7956,0.0732
+th_a1600_m5,melt-pool area,0.7731,0.1772
+th_wid1400_m5,shape and centroid,0.7699,0.1640
+th_a1600,melt-pool area,0.7642,0.0902
+power,laser power,0.7558,
+th_a1800_m5,melt-pool area,0.7523,0.1820
+th_a1800,melt-pool area,0.7440,0.0951
+th_cy1400_m5,shape and centroid,0.7432,0.1456
+th_len1400_m5,shape and centroid,0.7316,0.0711
+th_t_max_m5,intensity,0.7280,0.1860
+th_wid1400,shape and centroid,0.7272,0.0673
+th_a2000_m5,melt-pool area,0.7184,0.1559
+th_a2000,melt-pool area,0.7090,0.0673
+th_ecc1400_m5,shape and centroid,-0.7071,0.1702
+th_t_p999_m5,intensity,0.7057,0.1805
+th_wid1800_m5,shape and centroid,0.7048,0.2007
+th_len1400,shape and centroid,0.7040,0.0501
+th_len1800_m5,shape and centroid,0.7011,0.1496
+th_wid1800,shape and centroid,0.6927,0.0981
+th_a2200_m5,melt-pool area,0.6923,0.0978
+th_len1800,shape and centroid,0.6882,0.0789
+th_tail_len_m5,cooling tail,0.6815,0.0942
+th_t_sum_above1000_m5,intensity,0.6806,0.0892
+th_t_p99_m5,intensity,0.6678,0.1276
+th_ecc1400,shape and centroid,-0.6643,0.0668
+th_t_p999,intensity,0.6599,0.0617
+th_t_max,intensity,0.6589,0.0721
+th_a2200,melt-pool area,0.6587,0.0067
+th_t_p99,intensity,0.6564,0.0384
+th_cy1400,shape and centroid,0.6318,0.0682
+th_t_sum_above1000,intensity,0.6256,0.0256
+th_tail_len,cooling tail,0.5284,0.0497
+th_len1800_s5,shape and centroid,-0.5145,0.0915
+th_wid1800_s5,shape and centroid,-0.5066,0.0649
+th_skewx1400_m5,shape and centroid,-0.5038,0.1000
+th_t_p999_s5,intensity,-0.4909,0.0583
+th_tail_len_s5,cooling tail,0.4800,0.0619
+th_ecc1800_s5,shape and centroid,-0.4640,0.0477
+sem_s_locvar,SEM texture,0.4620,0.0691
+sem_s_std,SEM texture,0.4609,0.0854
+th_t_max_s5,intensity,-0.4599,0.0563
+sem_s_fftlow,SEM texture,0.4578,0.0966
+th_cy1800_m5,shape and centroid,-0.4540,0.0238
+th_cy1800,shape and centroid,-0.4377,0.0354
+th_skewx1800_s5,shape and centroid,-0.4374,0.0570
+th_len1400_s5,shape and centroid,-0.4293,0.0859
+th_t_p99_s5,intensity,-0.4243,0.0553
+th_cy1800_s5,shape and centroid,-0.4030,0.0649
+sem_s_entropy,SEM texture,0.4001,0.1066
+th_a1400_s5,melt-pool area,0.3986,0.0392
+th_cx1800_s5,shape and centroid,-0.3837,0.0623
+th_cy1400_s5,shape and centroid,0.3827,0.0275
+th_a1600_s5,melt-pool area,-0.3608,0.0909
+th_ecc1800_m5,shape and centroid,0.3487,0.1263
+th_t_sum_above1000_s5,intensity,-0.3437,0.0649
+th_a1800_s5,melt-pool area,-0.2808,0.0844
+th_skewx1400_s5,shape and centroid,-0.2734,0.0800
+th_skewx1800_m5,shape and centroid,-0.2718,0.0461
+th_tail_grad_m5,cooling tail,0.2490,0.0850
+th_ecc1400_s5,shape and centroid,-0.2439,0.1344
+th_tail_grad_s5,cooling tail,-0.2311,0.0370
+th_skewx1400,shape and centroid,-0.2190,0.0432
+th_cx1400_m5,shape and centroid,-0.2173,0.0701
+th_cx1400_s5,shape and centroid,-0.2117,0.0613
+th_tail_grad,cooling tail,0.2034,0.0450
+th_a2000_s5,melt-pool area,-0.1806,0.0467
+th_ecc1800,shape and centroid,0.1717,0.0592
+sem_s_mean,SEM texture,-0.1541,0.0476
+th_wid1400_s5,shape and centroid,0.1494,0.0947
+th_skewx1800,shape and centroid,-0.1136,0.0266
+th_cx1400,shape and centroid,-0.1011,0.0609
+th_a2200_s5,melt-pool area,-0.0823,0.0763
+sem_s_grad,SEM texture,-0.0378,0.0976
+sem_s_ffthigh,SEM texture,0.0242,0.1020
+th_cx1800_m5,shape and centroid,-0.0110,0.1145
+th_cx1800,shape and centroid,-0.0062,0.0580

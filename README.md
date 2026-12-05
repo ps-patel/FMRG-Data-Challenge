@@ -5,7 +5,7 @@ white-light profilometry, SEM) → ground-truth extraction → feature engineeri
 probabilistic gradient-boosted model → calibrated predictions of local track geometry.
 
 **Headline result (Track 21 holdout, 200 W, never seen in training):**
-width MAE 93–97 µm (62% below baseline) · boundaries 67/107 µm · centerline 74 µm ·
+width MAE 93–97 µm (62% below baseline; 84–123 µm across ten random seeds) · boundaries 67/107 µm · centerline 74 µm ·
 z-ripple amplitude 1.7 µm · CRPS 85 µm with 90%-interval coverage 1.00.
 
 Method details: [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) ·
@@ -62,7 +62,7 @@ Only 4 tracks exist and laser power is perfectly aliased with track identity, so
 evaluation fold is a power extrapolation/interpolation. Histogram gradient-boosted trees
 (depth 3, heavily subsampled) with pinball-loss quantile heads won because they are
 NaN-robust, well regularized at n≈1,100 rows, and produce the predictive distribution the
-challenge scores. Linear models collapse under extrapolation (582 µm vs 257 µm baseline);
+challenge scores. Weakly regularized linear models collapse under extrapolation (582 µm vs 257 µm baseline);
 kNN/forests clamp to the nearest track; a √P physics head was rejected because width vs
 power is strongly nonlinear; deep nets are unsupportable at n=4 — and the measured skill
 ceiling is label-noise/sensor-bound (55–77% of local variance is noise; ripple dynamics
@@ -76,11 +76,21 @@ Leave-one-track-out CV over tracks 8/10/14 for every development decision; **Tra
 separately. All preprocessing — GBM bin edges, lag, weights, conformal multiplier — is fit
 on training folds only. Leakage audit: `docs/FINAL_REPORT.md` §8/§9.
 
+## Follow-up analyses (December 2026)
+
+[`followup/`](followup/README.md) revisits the submitted model with the same data, folds and
+code. Over ten random seeds the Track 21 width MAE ranges from 84 to 123 µm (mean 104 µm).
+Conformalized quantile regression gives 90% intervals about 13% narrower at the same coverage
+(CRPS 80 vs 86 µm). The thermal inputs carry the extrapolation to 200 W, and no feature family
+carries a usable within-track signal. Corrections to the report are listed in
+`docs/FINAL_REPORT.md` §11. The submitted state is tagged `challenge-submission`.
+
 ## Requirements
 
 `numpy`, `pandas`, `Pillow`, `matplotlib` (see `requirements.txt`). No scipy/sklearn
 needed — the MAT reader and the gradient-boosting model are implemented from scratch in
-`src/fmrg_lib.py` / `src/np_models.py` and validated against XGBoost.
+`src/fmrg_lib.py` / `src/np_models.py` and validated against XGBoost. Only the optional
+analyses in `followup/` use scikit-learn.
 
 ## Data & citation
 

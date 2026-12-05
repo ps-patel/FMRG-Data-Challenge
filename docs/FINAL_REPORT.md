@@ -9,7 +9,7 @@ date: "July 20, 2026"
 
 All 667 MB of raw challenge data (4 thermal `.mat` videos, 4 Wyko height maps, 53 SEM tiles; Zenodo 10.5281/zenodo.21285367) were parsed, audited, and modeled end-to-end. Ground-truth local track width was extracted from the height maps via a novel validity-and-smoothness method — required because these no-powder remelt tracks are nearly flush with the substrate. Over 80 features were engineered from the thermal and SEM modalities, and 12 model configurations were evaluated under the challenge protocol: leave-one-track-out (LOTO) CV on tracks 8/10/14, with Track 21 (200 W) as the untouched holdout.
 
-**Final result on the unseen test track: local width predicted with 93–97 µm MAE (62% below the naive baseline), centerline 74 µm, boundaries 67–107 µm, with conformally calibrated uncertainty (90% coverage = 1.00, CRPS 85 µm).** The result is robust to ground-truth definition (90–104 µm across 6 label-extraction variants) and was reproduced by an independent implementation (XGBoost: 93 µm).
+**Final result on the unseen test track: local width predicted with 93–97 µm MAE (62% below the naive baseline), centerline 74 µm, boundaries 67–107 µm, with conformally calibrated uncertainty (90% coverage = 1.00, CRPS 85 µm).** The result is robust to ground-truth definition (90–104 µm across 6 label-extraction variants) and was reproduced by an independent implementation (XGBoost: 93 µm). Across ten random seeds of the tree subsampling, the Track 21 MAE of the submitted configuration ranges from 84 to 123 µm (mean 104 µm); the submitted run is seed 0 (post-submission analyses in `followup/`, §11).
 
 Equally important are the negative findings: the exact point-to-point width ripple is **not** predictable from this data — 55–77% of local variance is measurement noise, and ripple-formation dynamics (33–100 Hz) exceed the thermal camera's 25 Hz Nyquist limit. The correct output is therefore a calibrated distribution, which is exactly what the challenge's probabilistic framing rewards.
 
@@ -41,7 +41,7 @@ Equally important are the negative findings: the exact point-to-point width ripp
 
 # 4. Most Important Features (measured, not assumed)
 
-GBM split importance and XGBoost gain agree: the **melt-pool area/temperature family** (area above 1400/1800 counts, 2 mm rolling means) carries the power-level signal; **melt-pool centroid position/asymmetry jitter** and **SEM flank texture** (gradient energy, high-frequency FFT) carry the weak local signal. SEM features are computed only from substrate flanks — the track ±0.75 mm is masked (Fig. 6). Physics check: melt-pool area, peak temperature, and cooling-tail length order monotonically with power exactly as extracted width does.
+GBM split importance and XGBoost gain agree: the **melt-pool area/temperature family** (area above 1400/1800 counts, 2 mm rolling means) carries the power-level signal. Split counts also rank **melt-pool centroid position/asymmetry** and **SEM flank texture** (gradient energy, high-frequency FFT) highly. A grouped permutation test added after submission (`followup/`, §11) shows that shuffling any feature family inside a held-out track changes the width error by less than 3 µm, so these families carry no usable local signal and the model sets the width level of each track. SEM features are computed only from substrate flanks — the track ±0.75 mm is masked (Fig. 6). Physics check: melt-pool area, peak temperature, and cooling-tail length order monotonically with power exactly as extracted width does.
 
 ![Extracted width vs position for all tracks (top); power scaling of width and melt-pool area agree (bottom).](figures/fig2_width.png){width=5.8in}
 
@@ -55,7 +55,7 @@ GBM split importance and XGBoost gain agree: the **melt-pool area/temperature fa
 
 **Frames → 23 physical descriptors each (no CNN).** Per frame: melt-pool area above 5 thresholds (1400–2200 counts); peak and 99.9th-percentile intensity; total thermal-energy proxy; centroid position (x, y); pool length, width, eccentricity and asymmetry from second moments; cooling-tail length behind the pool and its decay gradient. Each descriptor also gets rolling ±1 mm mean and std → ~69 thermal features per 0.2 mm bin.
 
-**Contribution.** Melt-pool area/temperature features carry the power signal — they order perfectly 400 > 350 > 300 > 200 W, which is how the power mapping was identified from data before the organizers confirmed it — and they top both GBMs' importance rankings. Thermal-only model: 153 µm on Track 21; with SEM + power: 93–97 µm.
+**Contribution.** Melt-pool area/temperature features carry the power signal — they order perfectly 400 > 350 > 300 > 200 W, which is how the power mapping was identified from data before the organizers confirmed it — and they top both GBMs' importance rankings. Averaged over ten seeds, a thermal-only model reaches 112 µm on Track 21, thermal + power 100 µm and all inputs 104 µm. SEM alone gives 163 µm and laser power alone 124 µm (`followup/`, §11).
 
 **Limits.** Per-frame descriptors cannot see ripple formation, and sliding-window spectral features of the frame time-series (0–25 Hz) did not transfer across tracks — ripples form at 33–100 Hz, above the 50 fps camera's Nyquist limit (25 Hz). The sensor captures the melt pool's *state*, not the fast dynamics that carve the local wiggle (§8).
 
@@ -79,6 +79,11 @@ Track-21 column = trained on T8/T10/T14 only, tested once on T21 (200 W). MAE in
 | R10 | R9 on ensemble labels (6 extraction variants) | — | 96 (90–104 range) | label spread 13 µm median | robust to GT definition |
 | R11 | **FINAL**: R10 + CRPS-tuned conformal + boundaries | 314 / 97 / 118 | **97** | **CRPS 85, cov90 1.00, cov50 0.95** | submission model |
 | R12 | XGBoost 3.3.0 (identical config to R11) | 296 / 234 / 112 | **93** | raw CRPS 65 / cov 0.90; calibrated CRPS 103 / cov 1.00 | validates R11; statistical tie |
+| R13 | R11 over 10 random seeds (post-submission) | 306 / 113 / 115 (means) | 104 (84–123) | CRPS 86, cov90 1.00 (means) | single runs vary by about ±20 µm |
+| R14 | R11 + conformalized quantile regression (post-submission) | — | 104 (same point model) | CRPS 80, cov90 1.00, 90% band 13% narrower (10-seed means) | sharper intervals at equal coverage |
+| R15 | Support vector regression, RBF (post-submission) | 216 / 154 / 148 | 196 | — | drifts toward the training mean at 200 W |
+| R16 | Gaussian process, RBF (post-submission) | 346 / 112 / 170 | 249 | cov90 0.76 raw; CRPS 136 after scaling | rejected |
+| R17 | Ridge, penalty chosen on folds (post-submission) | 327 / 170 / 120 | 111 | — | fragile: 168 µm at the next penalty with equal fold error |
 
 # 6. Head-to-Head: Custom HistGBM vs XGBoost
 
@@ -96,6 +101,8 @@ Identical data, folds, features, +14-bin lag, sample weights, and hyperparameter
 | Its own top features | melt-pool position/asymmetry + SEM texture + area | melt-pool area (rolling), melt-pool width, power |
 
 **Conclusion:** no step change in either direction. XGBoost is marginally better on the single holdout, clearly worse on the 350 W fold, and worse-calibrated under the identical conformal rule. The agreement independently validates the custom numpy implementation used throughout (built because the analysis sandbox had no ML libraries).
+
+Repeating both models over ten random seeds after submission (XGBoost 3.2.0, `followup/`) gives Track 21 means of 104 µm for the custom model (range 84–123) and 107 µm for XGBoost (range 79–137), with mean LOTO MAE of 178 and 217 µm. This confirms the tie on the holdout and the custom model's advantage on the training folds.
 
 # 7. Final Prediction and How to Read It
 
@@ -155,11 +162,18 @@ Eight vectors audited: label columns excluded from features; height maps used fo
 # 10. Caveats
 
 1. **Ground-truth definition:** organizers score against their own height-map post-processing; the 90–104 µm band across extraction variants is the protection.
-2. **n = 4 tracks:** model rankings within ~±20 µm are not statistically firm; power is confounded with run order.
+2. **n = 4 tracks:** model rankings within ~±20 µm are not statistically firm; power is confounded with run order. The random seed of the tree subsampling alone moves the Track 21 MAE between 84 and 123 µm (`followup/`).
 3. **~0.6 mm residual misalignment** on T21 (global lag +14 vs its oracle +17).
-4. **Conservative intervals** (coverage 1.00 at 90% nominal) — safe, but sharper bands may score better on "usefulness."
+4. **Conservative intervals** (coverage 1.00 at 90% nominal) — safe, but sharper bands may score better on "usefulness." Conformalized quantile regression gives 90% bands about 13% narrower on Track 21 at the same coverage (`followup/`).
 5. **Thermal thresholds are camera counts,** not calibrated °C.
 6. **T21 labels are the noisiest** — final scores partly measure extraction robustness.
+7. **Thermal shift by row:** `s7_final_model.py` drops unlabeled bins before shifting the thermal columns by 14 rows, so about 3% of the rows on Tracks 8 and 10 receive a lag of 15–24 bins. Shifting on the full bin grid gives 101 µm on Track 21 against 104 µm as submitted (ten-seed means), well inside the seed spread.
+
+# 11. Changes since submission (December 2026)
+
+The analyses in `followup/` were added after the challenge. They reuse the submitted data table, folds, weights and model code, and with seed 0 they reproduce the submitted scorecard exactly. The main additions are a ten-seed robustness check and a comparison of the submitted interval scaling with conformalized quantile regression. Three tests ask which inputs the model uses, and three more baselines (support vector regression, Gaussian process, tuned ridge) extend the comparison in §5. A last check looks at the thermal shift.
+
+Two statements of the submitted report were corrected on this basis. The thermal-only result in §4.1 was given as 153 µm on Track 21; the final configuration gives 112 µm (mean of ten seeds, range 92–130 µm), and the 153 µm value could not be reproduced. In §4, melt-pool centroid jitter and SEM texture were described as carrying the weak local signal; the permutation test shows that no feature family changes the within-track error by more than 3 µm. The headline numbers, the submitted code and the submitted predictions are unchanged. The submitted state of the repository is tagged `challenge-submission`.
 
 # Appendix: Deliverables
 
@@ -168,3 +182,4 @@ Eight vectors audited: label columns excluded from features; height maps used fo
 - `figures/fig1–fig12` — all visualizations
 - `dataset.csv`, `dataset_official_alignment.csv`, `dataset_ensemble.csv`, `dataset_with_spectral.csv` — modeling tables
 - `code/` — 16 reproducible scripts + README (custom MATLAB v5 reader, Wyko ASC loader, histogram-GBM, XGBoost comparison)
+- `followup/` — post-submission analyses (§11): code, results and figures
